@@ -3,6 +3,8 @@ import json
 import os
 import warnings
 
+import pandas as pd
+from safetensors.torch import load_file
 from torch.utils.data import Subset, random_split
 from transformers import AutoTokenizer, Qwen2Tokenizer, TrainingArguments, set_seed
 
@@ -40,7 +42,7 @@ def _load_tokenizer(model_cfg, stream="category"):
     if model_cfg.get("revision"):
         tokenizer_kwargs["revision"] = model_cfg["revision"]
     try:
-        return AutoTokenizer.from_pretrained(model_path, **tokenizer_kwargs)
+        tokenizer = AutoTokenizer.from_pretrained(model_path, **tokenizer_kwargs)
     except AttributeError as exc:
         config_path = os.path.join(model_path, "config.json")
         model_type = None
@@ -59,7 +61,14 @@ def _load_tokenizer(model_cfg, stream="category"):
             for key, value in tokenizer_kwargs.items()
             if key != "trust_remote_code"
         }
-        return Qwen2Tokenizer.from_pretrained(model_path, **fallback_kwargs)
+        tokenizer = Qwen2Tokenizer.from_pretrained(model_path, **fallback_kwargs)
+    if tokenizer.pad_token_id is None:
+        if tokenizer.eos_token_id is None:
+            raise ValueError(
+                f"{stream} tokenizer must define either a pad token or an EOS token."
+            )
+        tokenizer.pad_token = tokenizer.eos_token
+    return tokenizer
 
 
 def _apply_train_fraction(train_dataset, train_fraction):
@@ -168,6 +177,38 @@ def main(
             prompt_renderer=prompt_renderer,
         )
 
+    extra_candidate_registry_path = dataset_cfg.get("extra_candidate_registry_path")
+    if extra_candidate_registry_path:
+        extra_candidate_registry_path = os.path.abspath(
+            os.path.expanduser(str(extra_candidate_registry_path))
+        )
+        if not os.path.isfile(extra_candidate_registry_path):
+            raise FileNotFoundError(
+                f"Extra candidate registry not found: {extra_candidate_registry_path}"
+            )
+        extra_candidates = pd.read_parquet(extra_candidate_registry_path)
+        required_columns = {"category", "preferred_name", "canonical_smiles"}
+        missing_columns = sorted(required_columns - set(extra_candidates.columns))
+        if missing_columns:
+            raise ValueError(
+                f"Extra candidate registry is missing columns: {missing_columns}"
+            )
+        initial_reagent_count = len(registry.reagent_records)
+        for row in extra_candidates.to_dict("records"):
+            registry.register_reagent(
+                {
+                    "iupac": str(row.get("preferred_name") or ""),
+                    "smiles": str(row.get("canonical_smiles") or ""),
+                },
+                category_name=str(row["category"]),
+            )
+        print(
+            "Loaded full candidate negative space: "
+            f"{len(extra_candidates)} rows, "
+            f"{len(registry.reagent_records) - initial_reagent_count} new identities.",
+            flush=True,
+        )
+
     train_dataset = _apply_train_fraction(
         train_dataset,
         dataset_cfg.get("train_fraction", 1.0),
@@ -217,6 +258,33 @@ def main(
 
     model_kwargs = model_kwargs_filter(model_cfg)
     model = model_class(**model_kwargs)
+    init_weights_path = model_cfg.get("init_weights_path") or args["base"].get(
+        "init_weights_path"
+    )
+    if init_weights_path:
+        init_weights_path = os.path.abspath(os.path.expanduser(str(init_weights_path)))
+        if not os.path.isfile(init_weights_path):
+            raise FileNotFoundError(f"Initial weights not found: {init_weights_path}")
+        initial_state = load_file(init_weights_path, device="cpu")
+        incompatible = model.load_state_dict(initial_state, strict=False)
+        if incompatible.unexpected_keys:
+            raise ValueError(
+                "Unexpected keys while loading initial weights: "
+                f"{incompatible.unexpected_keys}"
+            )
+        trainable_names = {
+            name for name, parameter in model.named_parameters() if parameter.requires_grad
+        }
+        missing_trainable = sorted(trainable_names - set(initial_state))
+        if missing_trainable:
+            raise ValueError(
+                "Initial weights are missing trainable parameters: "
+                f"{missing_trainable}"
+            )
+        print(
+            f"Initialized trainable parameters from {init_weights_path}",
+            flush=True,
+        )
 
     run_name = os.environ.get("RUN_NAME")
     if compact_output_layout:
@@ -259,6 +327,9 @@ def main(
         retriever_tokenizer_kwargs=model_cfg.get("tokenizer_kwargs"),
     )
     trainer.train()
+    if bool(args["base"].get("save_final_model", False)):
+        trainer.save_model()
+        print(f"Saved final model to {output_dir}", flush=True)
 
 
 if __name__ == "__main__":

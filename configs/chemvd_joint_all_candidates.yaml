@@ -1,0 +1,113 @@
+# Joint training: original Suzuki + 181 bifunctionalization trials + 131 FD_wqp trials.
+# The combined candidate registry (2,594 rows) is used as the negative-sampling space.
+base:
+  seed: 42
+  output_dir: runs/chemvd_joint_all_20261215
+  logging_dir: logs/chemvd_joint_all_20261215
+  init_weights_path: /mnt/shared-storage-user/yezihao/workspace/models/ChemVD-8B-Full/trainable_weights.safetensors
+  save_final_model: true
+  trainer_args:
+    learning_rate: 1.0e-5
+    weight_decay: 0.01
+    lr_scheduler_type: cosine
+    warmup_steps: 100
+    num_train_epochs: 6
+    per_device_train_batch_size: 80
+    per_device_eval_batch_size: 80
+    gradient_accumulation_steps: 3
+    bf16: true
+    tf32: true
+    eval_strategy: steps
+    eval_steps: 200
+    save_strategy: steps
+    save_steps: 200
+    logging_steps: 20
+    save_total_limit: 2
+    load_best_model_at_end: true
+    metric_for_best_model: reagent_mrr_given_true_category
+    greater_is_better: true
+    remove_unused_columns: false
+    dataloader_num_workers: 8
+    dataloader_pin_memory: true
+    dataloader_persistent_workers: true
+    ddp_find_unused_parameters: false
+    report_to: []
+    do_train: true
+    do_eval: true
+
+dataset:
+  dataset_name: ChemVDJointAllCandidates
+  train_dataset_path_dir: data/chemvd_joint/train
+  eval_dataset_path: data/chemvd_joint/eval/data_0000.jsonl
+  sufix: .jsonl
+  merge_category: true
+  strict_unknown_category: true
+  train_eval_rate: 0.9
+  categories_path: candidates/categories/categories.json
+  extra_candidate_registry_path: data/chemvd_joint/registry/candidate_registry_expanded.parquet
+
+model:
+  model_path: /mnt/shared-storage-user/yezihao/workspace/models/Llama-3.1-8B
+  backbone_type: llm
+  trust_remote_code: false
+  reaction_encoder_type: drfp
+  drfp_fingerprint_size: 2048
+  drfp_radius: 3
+  reagent_encoder_type: morgan
+  morgan_fingerprint_size: 2048
+  morgan_radius: 2
+  morgan_include_chirality: true
+  pooling_type: last
+  embedding_dim: 256
+  projection_hidden_dim: 768
+  projection_hidden_layers: 1
+  fusion_hidden_dim: 256
+  fusion_hidden_layers: 1
+  tau_cat: 0.07
+  tau_reag: 0.07
+  lambda_cat: 0.3
+  lambda_reag: 4.0
+  category_reweighting_strategy: effective_num
+  category_reweighting_beta: 0.999
+  reagent_reweighting_strategy: none
+  reagent_reweighting_beta: 0.9999
+  reagent_reweight_with_category: false
+  reweighting_max_factor: 10.0
+  reagent_coverage_gamma: 1.0
+  use_explicit_negative_loss: true
+  lambda_explicit_neg: 1.0
+  explicit_negative_margin: 0.2
+  use_yield_weighting: true
+  use_low_yield_negative_loss: true
+  low_yield_threshold: 0.2
+  high_yield_threshold: 0.7
+  yield_positive_weight_max: 2.0
+  lambda_low_yield_neg: 0.2
+  low_yield_score_margin: 0.0
+  use_presence_loss: false
+  lambda_presence: 0.2
+  presence_temperature: 1.0
+  presence_reagent_weight: 1.0
+  topk_categories: 3
+  topk_reagents_per_category: 20
+  category_threshold: 0.0
+  reaction_max_length: 512
+  category_max_length: 256
+  reagent_max_length: 256
+  max_negative_reagents_per_category: 128
+  hard_negative_ratio: 0.5
+  share_encoder_weights: false
+  freeze_encoders: true
+  enable_category_embedding_cache: true
+  tokenizer_kwargs:
+    padding: true
+    truncation: true
+    return_tensors: pt
+
+retriever_eval:
+  filter_low_yield_positives: true
+  report_low_yield_filtered_metrics: true
+  candidate_pool_k: 200
+  reagent_hit_topk: 20
+  category_topks: [2, 3]
+  reagent_topks: [15, 20, 25]
