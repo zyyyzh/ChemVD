@@ -126,3 +126,5 @@ users must accept it before downloading the backbone.
 
 If you use ChemVD, cite the accompanying paper once its bibliographic record
 is released; until then, cite this repository and the exact commit SHA.
+
+版本、训练数据与模型对应关系见 [发版记录](RELEASES.md)。

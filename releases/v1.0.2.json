@@ -1,0 +1,43 @@
+{
+  "version": "v1.0.2",
+  "model_directory": null,
+  "training_rows": 98344,
+  "artifacts": {
+    "suzuki": {
+      "path": "../data/chemvd/chemvd_data/Suzuki-RANG-split/train/data_0000.jsonl",
+      "sha256": "c4cbe8c0680a0ffe5dd7206a3445a9b1d33250eea86b4f4e07ac61915cd7fbc5",
+      "rows": 98032
+    },
+    "eval": {
+      "path": "../data/chemvd/chemvd_data/Suzuki-RANG-split/eval/data_0000.jsonl",
+      "sha256": "0d02f69d3c1272841154389c334ebf149ae23c7bb261bd4a85cec88cd5404aa9",
+      "rows": 19163
+    },
+    "base_registry": {
+      "path": "../data/chemvd/reagent_split/candidate_registry.parquet",
+      "sha256": "8d542599a803a45a1c664d2c149569b7390097c28c8f7534cf696e0a32ed4ca7"
+    },
+    "bifunctionalization_train": {
+      "path": "data/releases/v1.0.2/bifunctionalization/train_ready.jsonl",
+      "sha256": "d722bd65e1e4c5be2826043dada7f45e0378dd0972bac67e7af066f236acb244",
+      "rows": 181
+    },
+    "bifunctionalization_registry": {
+      "path": "data/releases/v1.0.2/bifunctionalization/candidate_registry.parquet",
+      "sha256": "9cd472d84f7a705781c68814a22753fa8e9f5b0f435ca8f774e18331b568b417"
+    },
+    "fd_wqp_train": {
+      "path": "data/releases/v1.0.2/fd_wqp/train_ready.jsonl",
+      "sha256": "0c09f8f95856ee7641ebdd6eb0f0e385ebb15a67a9e955148b90ffdd3a9aeb8e",
+      "rows": 131
+    },
+    "fd_wqp_registry": {
+      "path": "data/releases/v1.0.2/fd_wqp/candidate_registry.parquet",
+      "sha256": "d0a9885acb42900b689908dd4eda93bb5fb1d7c31bc528e1f3e320157633b733"
+    },
+    "joint_registry": {
+      "path": "data/chemvd_joint/registry/candidate_registry_expanded.parquet",
+      "sha256": "c31b8711b41973695db9d6d95f447188d71d01d8b588da56d01936882f0eb32c"
+    }
+  }
+}
