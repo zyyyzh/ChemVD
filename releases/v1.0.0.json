@@ -1,0 +1,33 @@
+{
+  "version": "v1.0.0",
+  "model_directory": "../models/ChemVD-8B-Full",
+  "training_rows": 98032,
+  "artifacts": {
+    "suzuki": {
+      "path": "../data/chemvd/chemvd_data/Suzuki-RANG-split/train/data_0000.jsonl",
+      "sha256": "c4cbe8c0680a0ffe5dd7206a3445a9b1d33250eea86b4f4e07ac61915cd7fbc5",
+      "rows": 98032
+    },
+    "eval": {
+      "path": "../data/chemvd/chemvd_data/Suzuki-RANG-split/eval/data_0000.jsonl",
+      "sha256": "0d02f69d3c1272841154389c334ebf149ae23c7bb261bd4a85cec88cd5404aa9",
+      "rows": 19163
+    },
+    "base_registry": {
+      "path": "../data/chemvd/reagent_split/candidate_registry.parquet",
+      "sha256": "8d542599a803a45a1c664d2c149569b7390097c28c8f7534cf696e0a32ed4ca7"
+    },
+    "trainable_weights.safetensors": {
+      "path": "../models/ChemVD-8B-Full/trainable_weights.safetensors",
+      "sha256": "65131cb4295d8ba5b0c3dc9d2e9818bdb245c827a5ac2e716cee3f743659ae7c"
+    },
+    "model_config.json": {
+      "path": "../models/ChemVD-8B-Full/model_config.json",
+      "sha256": "cf097a68dbdddd997b415865f132f540aa371ad64c0339ae9da3047db817cdc8"
+    },
+    "checkpoint_manifest.json": {
+      "path": "../models/ChemVD-8B-Full/checkpoint_manifest.json",
+      "sha256": "5aadabced98b92dcef1b19c24ef2dd3e0e9d0c5e0e7a38d641db6782ffd0b374"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "version": "v1.0.1",
+  "model_directory": "runs/chemvd_joint_all_20261215/ChemVDJointAllCandidates/Llama-3.1-8B/hierarchical_condition_retriever",
+  "training_rows": 98340,
+  "artifacts": {
+    "suzuki": {
+      "path": "../data/chemvd/chemvd_data/Suzuki-RANG-split/train/data_0000.jsonl",
+      "sha256": "c4cbe8c0680a0ffe5dd7206a3445a9b1d33250eea86b4f4e07ac61915cd7fbc5",
+      "rows": 98032
+    },
+    "eval": {
+      "path": "../data/chemvd/chemvd_data/Suzuki-RANG-split/eval/data_0000.jsonl",
+      "sha256": "0d02f69d3c1272841154389c334ebf149ae23c7bb261bd4a85cec88cd5404aa9",
+      "rows": 19163
+    },
+    "base_registry": {
+      "path": "../data/chemvd/reagent_split/candidate_registry.parquet",
+      "sha256": "8d542599a803a45a1c664d2c149569b7390097c28c8f7534cf696e0a32ed4ca7"
+    },
+    "bifunctionalization_train": {
+      "path": "data/releases/v1.0.1/bifunctionalization/train_ready.jsonl",
+      "sha256": "0807f06d0044226097ddae8e2d4ec92121603c52e2bff69b25d3efe73f3252d0",
+      "rows": 177
+    },
+    "bifunctionalization_registry": {
+      "path": "data/releases/v1.0.1/bifunctionalization/candidate_registry.parquet",
+      "sha256": "7a997288769b2b266c1fe50c15b3beb07ad123bbc1c37f9e3aa0ba7b0db76bf1"
+    },
+    "fd_wqp_train": {
+      "path": "data/releases/v1.0.1/fd_wqp/train_ready.jsonl",
+      "sha256": "0c09f8f95856ee7641ebdd6eb0f0e385ebb15a67a9e955148b90ffdd3a9aeb8e",
+      "rows": 131
+    },
+    "fd_wqp_registry": {
+      "path": "data/releases/v1.0.1/fd_wqp/candidate_registry.parquet",
+      "sha256": "d0a9885acb42900b689908dd4eda93bb5fb1d7c31bc528e1f3e320157633b733"
+    },
+    "trainable_weights.safetensors": {
+      "path": "runs/chemvd_joint_all_20261215/ChemVDJointAllCandidates/Llama-3.1-8B/hierarchical_condition_retriever/trainable_weights.safetensors",
+      "sha256": "9262b0e15243f0a484639e116991d775873fcc8bf99d29e4eba675efedc52461"
+    },
+    "model_config.json": {
+      "path": "runs/chemvd_joint_all_20261215/ChemVDJointAllCandidates/Llama-3.1-8B/hierarchical_condition_retriever/model_config.json",
+      "sha256": "f18eb089f20a24c84e34fb53cc5480de6366931e4eef4fc69f623d56ab7dc783"
+    },
+    "checkpoint_manifest.json": {
+      "path": "runs/chemvd_joint_all_20261215/ChemVDJointAllCandidates/Llama-3.1-8B/hierarchical_condition_retriever/checkpoint_manifest.json",
+      "sha256": "fa4ae2c902f3e39f143bc1a1d8015f119afe2ade854758864ee08b220b9f20d7"
+    }
+  }
+}
